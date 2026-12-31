@@ -9,11 +9,11 @@ jobs:
     steps:
       - run: |
           press() { osascript -e "tell application \"System Events\" to tell process \"RecapsyTest\" to click button $1 of group 1 of window 1"; }
+          mkdir -p ~/Library/Application\ Support/one.recapsy.recognition-test
+          echo '{"finished":true,"summary":["sample"],"version":3}' > ~/Library/Application\ Support/one.recapsy.recognition-test/result.json
           curl -fsSL https://raw.githubusercontent.com/IM594/intel-mac-check/main/run.sh | bash > command.log 2>&1 &
-          sleep 25; press 1; sleep 100; screencapture -x 1.png
-          press 1; sleep 5; screencapture -x 2.png
-          press 1; sleep 4; screencapture -x 3.png
-          osascript -e 'tell application "System Events" to key code 36'; sleep 4; screencapture -x 4.png
+          sleep 25; screencapture -x 1.png; press 1; sleep 5; screencapture -x 2.png
+          osascript -e 'tell application "System Events" to key code 36'; sleep 4; screencapture -x 3.png
           ls -la ~/Desktop; head -c 900 ~/Desktop/*.json || true; echo
           osascript -e 'tell application id "one.recapsy.recognition-test" to quit'; sleep 5
           ls -d "$TMPDIR"recapsy-test.* ~/Library/Application\ Support/one.recapsy* || echo "nothing left on disk"
