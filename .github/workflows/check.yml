@@ -1,0 +1,45 @@
+name: check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: macos-26-intel, hurry: 12 }
+          - { system: macos-15-intel, hurry: 12 }
+          - { system: macos-26-intel, hurry: 1 }
+    name: measure ${{ matrix.system }} ${{ matrix.hurry }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          shasum -a 256 -c test.zip.sha256
+          ditto -x -k test.zip app
+          mv app/*.app app/Test.app
+          codesign --verify --deep --strict app/Test.app
+          sw_vers; sysctl -n machdep.cpu.brand_string hw.model kern.hv_vmm_present; system_profiler SPDisplaysDataType | head -30
+          RECAPSY_HURRY=${{ matrix.hurry }} app/Test.app/Contents/MacOS/RecapsyTest --print
+      - if: always()
+        run: |
+          for report in ~/Library/Logs/DiagnosticReports/*{ocr,Recapsy,save}*; do [ -f "$report" ] && head -c 6000 "$report"; done; true
+  window:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          ditto -x -k test.zip app
+          mv app/*.app app/Test.app
+          open app/Test.app; sleep 8; screencapture -x 1.png
+          osascript -e 'tell application "System Events" to tell process "RecapsyTest" to click button 1 of window 1' || osascript -e 'tell application "System Events" to tell process "RecapsyTest" to get entire contents of window 1' || true
+          sleep 5; screencapture -x 2.png
+          sleep 120; screencapture -x 3.png
+          pgrep -fl "MacOS/(RecapsyTest|ocr-)"
+          defaults read one.recapsy.recognition-test report || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: pictures, path: "*.png" }
