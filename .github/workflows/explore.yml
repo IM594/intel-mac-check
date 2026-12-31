@@ -4,10 +4,19 @@ permissions:
   contents: read
 jobs:
   explore:
-    strategy: { fail-fast: false, matrix: { system: [macos-26-intel, macos-15-intel], copy: [1, 2] } }
-    runs-on: ${{ matrix.system }}
+    strategy: { fail-fast: false, matrix: { copy: [1, 2, 3] } }
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - run: |
           curl -fsSL https://github.com/IM594/intel-mac-check/releases/download/explore/explore.tar.xz | tar -xf -
-          cd pack && ./all.sh
+          gunzip -c steps.gz > pack/bin/steps; chmod +x pack/bin/steps; cd pack
+          c() { local name=$1; shift; perl -e 'alarm 240; exec @ARGV' env PPOCR_BENCH_THREADS=1 RECAPSY_FIND=vino RECAPSY_TURN=vino RECAPSY_READ=vino "$@" bin/steps coreml res 1:20 2>err.txt > out.jsonl; echo "@@ $name | $(python3 show.py < out.jsonl) $(head -c 150 err.txt)"; }
+          c "open, exact" RECAPSY_LINES=1
+          c "open, 64" RECAPSY_LINES=1 RECAPSY_STEP=64
+          c "open, 160" RECAPSY_LINES=1 RECAPSY_STEP=160
+          c "own model, 64" RECAPSY_LINES=1 RECAPSY_STEP=64 RECAPSY_STATIC=1
+          c "own model, 160" RECAPSY_LINES=1 RECAPSY_STEP=160 RECAPSY_STATIC=1
+          c "open, 160, small cache" RECAPSY_LINES=1 RECAPSY_STEP=160 MALLOC_ARENA_MAX=1
+          c "open, exact again" RECAPSY_LINES=1
