@@ -7,8 +7,8 @@ main() {
   folder=$(mktemp -d "${TMPDIR:-/tmp}/recapsy-test.XXXXXX")
   trap 'rm -rf "$folder"' EXIT
   echo "正在下载（约 28 MB）…"
-  curl -fL --progress-bar "https://github.com/IM594/intel-mac-check/releases/download/v3/test.zip" -o "$folder/test.zip"
-  echo "3d62c7bdaa4c7ceacb2779c56ad31a9c0e3b4e2bf711c49af9348b86ffbe8493  $folder/test.zip" | shasum -a 256 -c - >/dev/null || { echo "下载的文件不完整，请重新运行。"; exit 1; }
+  curl -fL --progress-bar "https://github.com/IM594/intel-mac-check/releases/download/v4/test.zip" -o "$folder/test.zip"
+  echo "b5c87d0a9aa79fc68c7f5a0bec8194a5f81d1c0a1044d202c735e2f7a494b36a  $folder/test.zip" | shasum -a 256 -c - >/dev/null || { echo "下载的文件不完整，请重新运行。"; exit 1; }
   ditto -x -k "$folder/test.zip" "$folder"
   echo "测试窗口已打开，关闭后会自动删除下载的程序。"
   open -W -n "$folder/Recapsy 识别测试.app"
