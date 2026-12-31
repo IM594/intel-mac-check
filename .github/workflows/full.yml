@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   full:
-    strategy: { fail-fast: false, matrix: { copy: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { copy: [1, 2, 3, 4] } }
     runs-on: macos-26-intel
     timeout-minutes: 110
     steps:
@@ -31,7 +31,7 @@ jobs:
             nohup bash -c 'curl -fsSL https://raw.githubusercontent.com/IM594/intel-mac-check/main/run.sh | bash' > ~/command.log 2>&1 &
           else
             nohup python3 ~/server.py > /dev/null 2>&1 &
-            mkdir -p ~/t; curl -fsSL https://github.com/IM594/intel-mac-check/releases/download/v8/test.tar.xz | tar -xf - -C ~/t
+            mkdir -p ~/t; curl -fsSL https://github.com/IM594/intel-mac-check/releases/download/v9/test.tar.xz | tar -xf - -C ~/t
             open --env RECAPSY_FEEDBACK=http://127.0.0.1:9123/feedback ~/t/*.app
           fi
           sleep 45; osascript -e 'tell application "System Events" to tell process "RecapsyTest" to click button 1 of group 1 of window 1'; bash ~/state.sh
