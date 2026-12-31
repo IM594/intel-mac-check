@@ -1,0 +1,16 @@
+name: probe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          tar xzf probe.tgz; cd probe-pack
+          for model in models/*.mlmodelc; do for units in cpu gpu; do
+            echo "== $(basename $model .mlmodelc) $units"
+            perl -e 'alarm 70; exec @ARGV' ./probe-x86_64 $model $units 8 2>&1 | cut -c1-700
+          done; done
