@@ -3,15 +3,31 @@ on: workflow_dispatch
 permissions:
   contents: read
 jobs:
+  quick:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - run: |
+          curl -fsSL https://github.com/IM594/intel-mac-check/releases/download/v6/test.tar.xz | tar -xf -
+          RECAPSY_HURRY=6 ./*.app/Contents/MacOS/RecapsyTest --print > result.json
+          python3 - <<'P'
+          import json
+          d = json.load(open("result.json")); print("finished", d.get("finished"), len(json.dumps(d)))
+          for kind in ("speed", "steady"):
+              for m in d.get(kind, []):
+                  print(kind, m["method"], repr(m["problem"]), "alike", round(sum(r[4] for r in m["first"]) / max(1, len(m["first"])), 4), repr(m["messages"][:80]))
+                  for r in m["work"]:
+                      if r[1]: print("   ", dict(zip(d["columns"]["work"], r)))
+          P
   command:
     runs-on: macos-26-intel
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - run: |
           window() { osascript -e "tell application \"System Events\" to tell process \"RecapsyTest\" to $1"; }
-          curl -fsSL https://raw.githubusercontent.com/IM594/intel-mac-check/main/run.sh | RECAPSY_HURRY=12 bash > command.log 2>&1 &
+          curl -fsSL https://raw.githubusercontent.com/IM594/intel-mac-check/main/run.sh | bash > command.log 2>&1 &
           sleep 25; window "click button 1 of group 1 of window 1"
-          for i in $(seq 130); do sleep 12; window "get value of static texts of group 1 of window 1" | grep -q "已发送\|未能发送" && break; done
+          for i in $(seq 300); do sleep 12; window "get value of static texts of group 1 of window 1" | grep -q "已发送\|未能发送" && break; done
           screencapture -x 1.png
           window "click radio button 2 of radio group 1 of group 1 of window 1" || true; sleep 1
           window "click radio button 1 of radio group 2 of group 1 of window 1" || true; sleep 5; screencapture -x 2.png
