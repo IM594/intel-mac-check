@@ -7,8 +7,8 @@ main() {
   folder=$(mktemp -d "${TMPDIR:-/tmp}/recapsy-test.XXXXXX")
   trap 'rm -rf "$folder"' EXIT
   echo "正在下载（约 19 MB）…"
-  curl -fL --progress-bar "https://github.com/IM594/intel-mac-check/releases/download/v6/test.tar.xz" -o "$folder/test.tar.xz"
-  echo "e65e058895b83e0fa1eabdafc1cbaff789a4141eeb4f74ea0fe517b3ca03cd2b  $folder/test.tar.xz" | shasum -a 256 -c - >/dev/null || { echo "下载的文件不完整，请重新运行。"; exit 1; }
+  curl -fL --progress-bar "https://github.com/IM594/intel-mac-check/releases/download/v7/test.tar.xz" -o "$folder/test.tar.xz"
+  echo "954a59ea2d46db889ed98b1f6cc783e25939e52e1c1ac63378f55134f9f1d9d6  $folder/test.tar.xz" | shasum -a 256 -c - >/dev/null || { echo "下载的文件不完整，请重新运行。"; exit 1; }
   /usr/bin/tar -xf "$folder/test.tar.xz" -C "$folder"
   echo "测试窗口已打开。测试结束后，结果会自动发送给 Recapsy 的开发者；关闭窗口后，下载的程序会自动删除。"
   open -W -n ${RECAPSY_HURRY:+--env "RECAPSY_HURRY=$RECAPSY_HURRY"} "$folder/Recapsy 识别测试.app"
