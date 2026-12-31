@@ -1,0 +1,13 @@
+name: explore
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  explore:
+    strategy: { fail-fast: false, matrix: { copy: [1, 2, 3] } }
+    runs-on: macos-26-intel
+    timeout-minutes: 50
+    steps:
+      - run: |
+          curl -fsSL https://github.com/IM594/intel-mac-check/releases/download/explore/explore.tar.xz | tar -xf -
+          cd pack && ./all.sh
