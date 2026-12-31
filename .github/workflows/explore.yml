@@ -4,17 +4,10 @@ permissions:
   contents: read
 jobs:
   explore:
-    strategy: { fail-fast: false, matrix: { copy: [1, 2] } }
-    runs-on: macos-26-intel
+    strategy: { fail-fast: false, matrix: { system: [macos-26-intel, macos-15-intel], copy: [1, 2] } }
+    runs-on: ${{ matrix.system }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
       - run: |
           curl -fsSL https://github.com/IM594/intel-mac-check/releases/download/explore/explore.tar.xz | tar -xf -
-          tar xzf engines.tgz -C pack; cd pack
-          for v in 3.12 3.11 3.13; do p=$(command -v python$v) && break; done; $p -m venv v; v/bin/pip -q install numpy onnxruntime 2>&1 | tail -2; v/bin/pip -q install openvino 2>&1 | tail -2; v/bin/pip list 2>/dev/null | grep -i -E "onnx|openvino"
-          for round in 1 2; do for t in 1 4; do
-            export PPOCR_BENCH_THREADS=$t
-            ./light res/onnx/det.onnx 1 960 1536 8; ./light res/onnx/rec.onnx 1 48 320 40; ./light res/onnx/rec.onnx 1 48 640 30; ./light res/onnx/rec.onnx 1 48 1280 20
-            v/bin/python other.py ort $t || true; v/bin/python other.py openvino $t || true
-          done; done
+          cd pack && ./all.sh
